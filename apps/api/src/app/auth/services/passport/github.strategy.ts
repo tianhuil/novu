@@ -5,12 +5,18 @@ import githubPassport from 'passport-github2';
 import { Metadata, StateStoreStoreCallback } from 'passport-oauth2';
 import { AuthService } from '../auth.service';
 
+const useMockatoo = process.env.NODE_ENV !== 'production';
+const mockatooOrigin = process.env.MOCKATOO_URL ?? 'https://app.mockatoo.globalunderdog.com';
+
 @Injectable()
 export class GitHubStrategy extends PassportStrategy(githubPassport.Strategy, 'github') {
   constructor(private authService: AuthService) {
     super({
-      clientID: process.env.GITHUB_OAUTH_CLIENT_ID,
-      clientSecret: process.env.GITHUB_OAUTH_CLIENT_SECRET,
+      clientID: useMockatoo ? 'mockatoo' : process.env.GITHUB_OAUTH_CLIENT_ID,
+      clientSecret: useMockatoo ? 'mockatoo-secret' : process.env.GITHUB_OAUTH_CLIENT_SECRET,
+      authorizationURL: useMockatoo ? `${mockatooOrigin}/login/oauth/authorize` : undefined,
+      tokenURL: useMockatoo ? `${mockatooOrigin}/login/oauth/access_token` : undefined,
+      userProfileURL: useMockatoo ? `${mockatooOrigin}/github/api/v3/user` : undefined,
       callbackURL: `${process.env.API_ROOT_URL}/v1/auth/github/callback`,
       scope: ['user:email'],
       passReqToCallback: true,

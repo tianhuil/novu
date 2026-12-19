@@ -67,7 +67,9 @@ export class AuthController {
   githubAuth() {
     this.logger.trace('Checking Github Auth');
 
-    if (!process.env.GITHUB_OAUTH_CLIENT_ID || !process.env.GITHUB_OAUTH_CLIENT_SECRET) {
+    const useMockatoo = process.env.NODE_ENV !== 'production';
+
+    if (!useMockatoo && (!process.env.GITHUB_OAUTH_CLIENT_ID || !process.env.GITHUB_OAUTH_CLIENT_SECRET)) {
       throw new BadRequestException(
         'GitHub auth is not configured, please provide GITHUB_OAUTH_CLIENT_ID and GITHUB_OAUTH_CLIENT_SECRET as env variables'
       );

@@ -20,7 +20,9 @@ import { USE_CASES } from './usecases';
 
 const AUTH_STRATEGIES: Provider[] = [JwtStrategy, ApiKeyStrategy, JwtSubscriberStrategy];
 
-if (process.env.GITHUB_OAUTH_CLIENT_ID) {
+const useMockatoo = process.env.NODE_ENV !== 'production';
+
+if (useMockatoo || process.env.GITHUB_OAUTH_CLIENT_ID) {
   AUTH_STRATEGIES.push(GitHubStrategy);
 }
 
@@ -76,7 +78,7 @@ export function getCommunityAuthModuleConfig(): ModuleMetadata {
 }
 
 export function configure(consumer: MiddlewareConsumer) {
-  if (process.env.GITHUB_OAUTH_CLIENT_ID) {
+  if (useMockatoo || process.env.GITHUB_OAUTH_CLIENT_ID) {
     consumer
       .apply(
         passport.authenticate(AuthProviderEnum.GITHUB, {
